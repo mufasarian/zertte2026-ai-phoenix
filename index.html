@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="kk">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#142332">
+  <meta name="description" content="Алматының 3D картасында 101 және 103 қызметтерінің оқу маршруттарын салыстыру.">
+  <title>QALA.AI — Алматы 3D</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="vendor/three.min.js" defer></script>
+  <script src="navigation.js" defer></script>
+  <script src="map.js" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true"><i></i></span>
+      <div><h1>QALA<span>.AI</span></h1><small>АЛМАТЫ · 3D КАРТА</small></div>
+    </div>
+    <button type="button" id="ethBtn">Модель және ЖИ әдебі</button>
+  </header>
+
+  <main class="workspace">
+    <aside class="panel" aria-label="Маршрут параметрлері">
+      <section class="scenario">
+        <h2>Жедел дәліз</h2>
+        <p>101 және 103 қызметтерінің оқу маршрутын қалыпты көлікпен салыстырыңыз.</p>
+        <div class="row" id="scn" role="group" aria-label="Дайын сценарийлер"></div>
+      </section>
+
+      <section class="controls">
+        <div class="field">
+          <label for="sf">Қайдан</label><select id="sf"></select>
+          <label for="st">Қайда</label><select id="st"></select>
+          <button type="button" id="sw" aria-label="Нүктелердің орнын ауыстыру" title="Нүктелердің орнын ауыстыру">⇅</button>
+        </div>
+
+        <h3 id="vehicle-label">Көлік режимі</h3>
+        <div class="row" id="vh" role="group" aria-labelledby="vehicle-label"></div>
+
+        <div class="st-grid" aria-label="Есептеу нәтижесі">
+          <div class="st-box" id="boxT"><small>Уақыт</small><strong id="kt">—</strong></div>
+          <div class="st-box"><small>Қашықтық</small><strong id="kd">—</strong></div>
+          <div class="st-box"><small>Жол жүктемесі</small><strong id="kc">—</strong></div>
+        </div>
+        <div class="ai-box" id="xai">
+          <h3>Бағыт түсіндірмесі</h3>
+          <p id="aitxt" role="status">Маршрут есептелуде…</p>
+          <p id="rt"></p>
+        </div>
+
+        <h3 id="time-label">Шығу уақыты</h3>
+        <div class="row" id="tb" role="group" aria-labelledby="time-label"></div>
+        <h3 id="weather-label">Ауа райы</h3>
+        <div class="row" id="wb" role="group" aria-labelledby="weather-label"></div>
+        <button type="button" id="incBtn">Жол апатын модельдеу</button>
+
+        <details>
+          <summary>Маршрут стратегиясы</summary>
+          <div class="row" id="pr" role="group" aria-label="Маршрут стратегиясы"></div>
+        </details>
+        <small class="model-stats" id="gs"></small>
+      </section>
+    </aside>
+
+    <section class="scene" aria-label="Алматының үш өлшемді оқу картасы">
+      <canvas id="c" tabindex="0" aria-label="3D карта" aria-describedby="gestures"></canvas>
+      <div class="map-heading">
+        <strong>Алматы қаласы</strong>
+        <span>Оқу симуляциясы</span>
+      </div>
+      <div class="tools" role="group" aria-label="Карта көрінісі">
+        <button type="button" id="rs">Қала көрінісі</button>
+        <button type="button" id="pk">Түрту → мақсат</button>
+        <button type="button" id="b1">Кептеліс</button>
+        <button type="button" id="b3">Үйлер</button>
+        <button type="button" id="b4">Қиылыстар</button>
+      </div>
+      <div class="legend" aria-label="Карта белгілері">
+        <span><i class="key-free"></i>Бос</span>
+        <span><i class="key-busy"></i>Тығыз</span>
+        <span><i class="key-jam"></i>Кептеліс</span>
+        <span><i class="key-base"></i>Қалыпты көлік</span>
+        <span><i class="key-route" id="route-key"></i>Таңдалған бағыт</span>
+        <span><i class="key-closed"></i>Жабық учаске</span>
+      </div>
+      <small id="gestures">Сүйреу — бұру · Shift+сүйреу — жылжыту · Дөңгелек — масштаб. Карта фокуста тұрғанда ← ↑ → ↓, + / −, 0 пернелері жұмыс істейді.</small>
+      <div class="marker" id="ms" data-pin="A"></div><div class="marker" id="me" data-pin="B"></div>
+      <div id="err" role="alert" hidden></div>
+    </section>
+  </main>
+
+  <dialog id="ethics" aria-labelledby="ethics-title">
+    <h2 id="ethics-title">Модель және ЖИ әдебі</h2>
+    <ul>
+      <li><strong>Дерек.</strong> Жол желісі сызбалық. MLP салмақтары демонстрацияға қолмен берілген. Нақты қозғалыс бойынша дәлдік өлшенген жоқ.</li>
+      <li><strong>Құпиялылық.</strong> Прототип жеке GPS дерегін сұрамайды. Есептеу браузерде жүреді.</li>
+      <li><strong>Адам бақылауы.</strong> 101 және 103 режимдері оқу сценарийлеріне арналған. Нақты шақыртуда шешімді диспетчер және жүргізуші қабылдайды.</li>
+      <li><strong>Әділдік.</strong> Пилотта орталық пен шеткі аудандардағы қамтуды және болжау қатесін жеке тексеру қажет.</li>
+    </ul>
+    <form method="dialog"><button type="submit" autofocus>Жабу</button></form>
+  </dialog>
+  <noscript>Картаны іске қосу үшін JavaScript қосыңыз.</noscript>
+</body>
+</html>
